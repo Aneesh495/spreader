@@ -15,5 +15,8 @@
     "port-community-system"
   ],
   "author": "Aneesh Krishna",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }

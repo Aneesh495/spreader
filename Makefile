@@ -27,7 +27,7 @@ test-python:
 	$(PYTHON) tools/python/test_generate_synth_baplie.py
 
 test-ts:
-	cd tools/ts && npx -p typescript tsc && node dist/test/client.test.js && rm -rf dist
+	cd tools/ts && npm ci --ignore-scripts && npm test && rm -rf dist
 
 test-all: test test-c test-python test-ts check_dashes
 
