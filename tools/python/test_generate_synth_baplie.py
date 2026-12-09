@@ -29,6 +29,18 @@ class TestGenerateSynthBaplie(unittest.TestCase):
         eqd_count = edi.count("EQD+CN+")
         self.assertEqual(eqd_count, 25)
 
+    def test_container_capacity_boundaries(self):
+        for count in (-1, 337):
+            with self.subTest(count=count), self.assertRaisesRegex(ValueError, "0 and 336"):
+                generate_synthetic_baplie(container_count=count)
+
+        for count in (0, 336):
+            with self.subTest(count=count):
+                edi = generate_synthetic_baplie(container_count=count)
+                slots = [line for line in edi.splitlines() if line.startswith("LOC+147+")]
+                self.assertEqual(len(slots), count)
+                self.assertEqual(len(set(slots)), count)
+
     def test_baplie_generation_31(self):
         edi = generate_synthetic_baplie(container_count=10, baplie_version="3.1")
         self.assertIn("UNH+1+BAPLIE:D:D00B:UN:SMDG31'", edi)
