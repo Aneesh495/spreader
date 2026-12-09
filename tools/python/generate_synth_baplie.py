@@ -49,6 +49,16 @@ def generate_synthetic_baplie(
     seed: int = 42,
 ) -> str:
     """Generates a complete, valid SMDG BAPLIE EDIFACT message text."""
+    # Generate container placements across bays
+    bay_candidates = [1, 3, 5, 7, 9, 11, 13, 15]
+    row_candidates = [6, 4, 2, 0, 1, 3, 5]
+    deck_tiers = [86, 84, 82]
+    hold_tiers = [6, 4, 2]
+
+    capacity = len(bay_candidates) * len(row_candidates) * (len(deck_tiers) + len(hold_tiers))
+    if not 0 <= container_count <= capacity:
+        raise ValueError(f"container_count must be between 0 and {capacity}")
+
     if pod_list is None:
         pod_list = ["SGSIN", "AEJEA", "MAPTM", "NLRTM", "DEHAM"]
 
@@ -84,12 +94,6 @@ def generate_synthetic_baplie(
 
     # Port of Loading
     segments.append(f"LOC+5+{pol}:139:6'")
-
-    # Generate container placements across bays
-    bay_candidates = [1, 3, 5, 7, 9, 11, 13, 15]
-    row_candidates = [6, 4, 2, 0, 1, 3, 5]
-    deck_tiers = [86, 84, 82]
-    hold_tiers = [6, 4, 2]
 
     serial_start = 100000
     containers_generated = 0
@@ -158,12 +162,15 @@ def main() -> None:
     parser.add_argument("--output", type=str, default="", help="Path to write EDI file")
     args = parser.parse_args()
 
-    edi_text = generate_synthetic_baplie(
-        vessel_name=args.vessel,
-        voyage_number=args.voyage,
-        container_count=args.count,
-        baplie_version=args.version,
-    )
+    try:
+        edi_text = generate_synthetic_baplie(
+            vessel_name=args.vessel,
+            voyage_number=args.voyage,
+            container_count=args.count,
+            baplie_version=args.version,
+        )
+    except ValueError as err:
+        parser.error(str(err))
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:
