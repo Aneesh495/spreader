@@ -4,7 +4,11 @@ Spreader: Container Terminal Operating System
 Unit Test Suite for Synthetic BAPLIE Generator
 """
 
+from pathlib import Path
 import random
+import subprocess
+import sys
+import tempfile
 import unittest
 from generate_synth_baplie import compute_iso_check_digit, generate_synthetic_baplie
 
@@ -54,6 +58,16 @@ class TestGenerateSynthBaplie(unittest.TestCase):
             self.assertNotEqual(first, generate_synthetic_baplie(container_count=10, seed=18))
         finally:
             random.setstate(original_state)
+
+    def test_stdout_is_identical_to_the_saved_edi_fixture(self):
+        script = Path(__file__).with_name("generate_synth_baplie.py")
+        args = [sys.executable, str(script), "--count", "3"]
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "fixture.edi"
+            subprocess.run(args + ["--output", str(destination)], check=True, capture_output=True)
+            piped = subprocess.run(args, check=True, capture_output=True).stdout
+            self.assertEqual(piped, destination.read_bytes())
+            self.assertTrue(piped.endswith(b"UNZ+1+000101'\n"))
 
     def test_baplie_generation_31(self):
         edi = generate_synthetic_baplie(container_count=10, baplie_version="3.1")

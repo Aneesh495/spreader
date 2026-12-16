@@ -177,7 +177,7 @@ def main() -> None:
             f.write(edi_text)
         print(f"Generated {args.count} containers into {args.output}")
     else:
-        print(edi_text)
+        sys.stdout.write(edi_text)
 
 
 if __name__ == "__main__":
