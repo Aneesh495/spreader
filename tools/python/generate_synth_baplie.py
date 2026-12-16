@@ -62,7 +62,7 @@ def generate_synthetic_baplie(
     if pod_list is None:
         pod_list = ["SGSIN", "AEJEA", "MAPTM", "NLRTM", "DEHAM"]
 
-    random.seed(seed)
+    rng = random.Random(seed)
     prefixes = ["MSKU", "CMAU", "HLCU", "ONEU", "COSU", "MAEU"]
     iso_types = [
         ("42G1", False, None, None),  # 40ft standard dry
@@ -108,13 +108,13 @@ def generate_synthetic_baplie(
                 if containers_generated >= container_count:
                     break
 
-                cid = generate_container_id(random.choice(prefixes), serial_start + containers_generated)
-                itype, is_ref, ref_temp, haz_class = random.choice(iso_types)
-                pod = random.choice(pod_list)
+                cid = generate_container_id(rng.choice(prefixes), serial_start + containers_generated)
+                itype, is_ref, ref_temp, haz_class = rng.choice(iso_types)
+                pod = rng.choice(pod_list)
 
                 # Weight: in hold is heavier, on deck is lighter
                 base_weight = 26.0 if tier <= 10 else 18.0
-                weight_kg = int((base_weight + random.uniform(-4.0, 4.0)) * 1000)
+                weight_kg = int((base_weight + rng.uniform(-4.0, 4.0)) * 1000)
 
                 # EQD: Equipment Details (Element 5 is Full indicator '4')
                 segments.append(f"EQD+CN+{cid}+{itype}:102:5++4'")

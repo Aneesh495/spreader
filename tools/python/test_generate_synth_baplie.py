@@ -4,6 +4,7 @@ Spreader: Container Terminal Operating System
 Unit Test Suite for Synthetic BAPLIE Generator
 """
 
+import random
 import unittest
 from generate_synth_baplie import compute_iso_check_digit, generate_synthetic_baplie
 
@@ -40,6 +41,19 @@ class TestGenerateSynthBaplie(unittest.TestCase):
                 slots = [line for line in edi.splitlines() if line.startswith("LOC+147+")]
                 self.assertEqual(len(slots), count)
                 self.assertEqual(len(set(slots)), count)
+
+    def test_generation_preserves_caller_random_stream(self):
+        original_state = random.getstate()
+        try:
+            random.seed(123)
+            state = random.getstate()
+            first = generate_synthetic_baplie(container_count=10, seed=17)
+            self.assertEqual(random.getstate(), state)
+            second = generate_synthetic_baplie(container_count=10, seed=17)
+            self.assertEqual(first, second)
+            self.assertNotEqual(first, generate_synthetic_baplie(container_count=10, seed=18))
+        finally:
+            random.setstate(original_state)
 
     def test_baplie_generation_31(self):
         edi = generate_synthetic_baplie(container_count=10, baplie_version="3.1")
