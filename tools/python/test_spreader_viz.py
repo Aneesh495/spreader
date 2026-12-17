@@ -5,6 +5,9 @@ Unit Test Suite for Vessel Bay SVG and HTML Visualizer
 """
 
 import os
+from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -51,6 +54,25 @@ class TestSpreaderViz(unittest.TestCase):
         # Verify XML structure parses without syntax error
         root = ET.fromstring(svg)
         self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+
+    def test_cli_refuses_bays_missing_from_its_demo_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "missing.svg"
+            command = [sys.executable, str(Path(__file__).with_name("spreader_viz.py").resolve())]
+            result = subprocess.run(
+                [*command, "--bay", "2", "--svg-output", str(output)],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("invalid choice", result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertFalse(output.exists())
+            valid = subprocess.run(
+                [*command, "--bay", "1", "--svg-output", str(output)],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            self.assertIn("VESSEL BAY 01", output.read_text(encoding="utf-8"))
 
     def test_html_dashboard(self):
         svg_mock = "<svg width='100' height='100'></svg>"
