@@ -258,7 +258,10 @@ def sample_vessel_cells() -> List[ContainerCell]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Spreader Vessel Bay SVG and Dashboard Exporter")
-    parser.add_argument("--bay", type=int, default=1, help="Bay number to render")
+    cells = sample_vessel_cells()
+    bays = sorted({cell.bay for cell in cells})
+    parser.add_argument("--bay", type=int, choices=bays, default=bays[0],
+                        help="Bay from the included demo data to render")
     parser.add_argument("--svg-output", type=str, default="", help="Path to write standalone SVG")
     parser.add_argument("--html-output", type=str, default="", help="Path to write HTML dashboard")
     args = parser.parse_args()
@@ -266,7 +269,6 @@ def main() -> None:
     rows = [6, 4, 2, 0, 1, 3, 5]
     deck_tiers = [86, 84, 82]
     hold_tiers = [6, 4, 2]
-    cells = sample_vessel_cells()
 
     svg_content = generate_bay_svg(args.bay, rows, deck_tiers, hold_tiers, cells)
 
