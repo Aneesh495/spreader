@@ -173,8 +173,11 @@ def main() -> None:
         parser.error(str(err))
 
     if args.output:
-        with open(args.output, "w", encoding="utf-8") as f:
-            f.write(edi_text)
+        try:
+            with open(args.output, "w", encoding="utf-8") as f:
+                f.write(edi_text)
+        except OSError as error:
+            parser.exit(1, f"{parser.prog}: could not write BAPLIE output to {args.output!r}: {error.strerror}\n")
         print(f"Generated {args.count} containers into {args.output}")
     else:
         sys.stdout.write(edi_text)

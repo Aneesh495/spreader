@@ -76,5 +76,19 @@ class TestGenerateSynthBaplie(unittest.TestCase):
         self.assertEqual(eqd_count, 10)
 
 
+    def test_output_error_is_reported_without_traceback(self):
+        script = Path(__file__).with_name("generate_synth_baplie.py")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "untouched").write_text("keep me", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(script), "--count", "1",
+                                     "--output", str(path)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn(f"could not write BAPLIE output to {str(path)!r}", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual((path / "untouched").read_text(encoding="utf-8"), "keep me")
+
+
 if __name__ == "__main__":
     unittest.main()
