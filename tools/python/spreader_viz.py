@@ -5,6 +5,7 @@ Interactive Vessel Bay Cross-Section SVG & HTML Dashboard Exporter
 """
 
 import argparse
+from pathlib import Path
 import sys
 from typing import Dict, List, Optional, Tuple
 
@@ -265,6 +266,18 @@ def main() -> None:
     parser.add_argument("--svg-output", type=str, default="", help="Path to write standalone SVG")
     parser.add_argument("--html-output", type=str, default="", help="Path to write HTML dashboard")
     args = parser.parse_args()
+
+    if args.svg_output and args.html_output:
+        svg_path = Path(args.svg_output)
+        html_path = Path(args.html_output)
+        try:
+            same_file = svg_path.samefile(html_path)
+        except FileNotFoundError:
+            same_file = svg_path.resolve() == html_path.resolve()
+        except OSError as error:
+            parser.error(str(error))
+        if same_file:
+            parser.error("--svg-output and --html-output must name different files")
 
     rows = [6, 4, 2, 0, 1, 3, 5]
     deck_tiers = [86, 84, 82]
