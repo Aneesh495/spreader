@@ -74,6 +74,31 @@ class TestSpreaderViz(unittest.TestCase):
             self.assertEqual(valid.returncode, 0, valid.stderr)
             self.assertIn("VESSEL BAY 01", output.read_text(encoding="utf-8"))
 
+    def test_cli_rejects_shared_output_before_overwriting_the_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "bay.svg"
+            output.write_text("keep this", encoding="utf-8")
+            alias = Path(temp) / "same.svg"
+            os.link(output, alias)
+            command = [sys.executable, str(Path(__file__).with_name("spreader_viz.py").resolve())]
+            for other in (output, alias):
+                with self.subTest(other=other):
+                    result = subprocess.run(
+                        [*command, "--svg-output", str(output), "--html-output", str(other)],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(result.returncode, 2, result.stdout)
+                    self.assertIn("different files", result.stderr)
+                    self.assertEqual(output.read_text(encoding="utf-8"), "keep this")
+            page = Path(temp) / "bay.html"
+            result = subprocess.run(
+                [*command, "--svg-output", str(output), "--html-output", str(page)],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("VESSEL BAY 01", page.read_text(encoding="utf-8"))
+            ET.parse(output)
+
     def test_html_dashboard(self):
         svg_mock = "<svg width='100' height='100'></svg>"
         html = generate_html_dashboard([svg_mock])
