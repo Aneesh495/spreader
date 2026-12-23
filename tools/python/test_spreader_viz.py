@@ -55,6 +55,14 @@ class TestSpreaderViz(unittest.TestCase):
         root = ET.fromstring(svg)
         self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
 
+    def test_container_labels_are_literal_xml_text_on_deck_and_in_hold(self):
+        cells = [ContainerCell(1, 0, tier, "prefix<&AB", "22G1", 10.0)
+                 for tier in (82, 2)]
+        root = ET.fromstring(generate_bay_svg(1, [0], [82], [2], cells))
+        labels = [node.text for node in root.findall(".//{http://www.w3.org/2000/svg}text")
+                  if node.get("class") == "cell-text"]
+        self.assertEqual(labels, ["<&AB", "<&AB"])
+
     def test_cli_refuses_bays_missing_from_its_demo_data(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "missing.svg"

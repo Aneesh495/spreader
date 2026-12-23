@@ -5,6 +5,7 @@ Interactive Vessel Bay Cross-Section SVG & HTML Dashboard Exporter
 """
 
 import argparse
+from xml.sax.saxutils import escape
 from pathlib import Path
 import sys
 from typing import Dict, List, Optional, Tuple
@@ -120,7 +121,7 @@ def generate_bay_svg(
                     f'<rect x="{x+2}" y="{y+2}" width="{cell_w-4}" height="{cell_h-4}" '
                     f'fill="{cell.color()}" class="cell-box" />'
                 )
-                cid_abbr = cell.container_id[-4:]
+                cid_abbr = escape(cell.container_id[-4:])
                 svg_parts.append(
                     f'<text x="{x + cell_w // 2}" y="{y + 16}" class="cell-text">{cid_abbr}</text>'
                 )
@@ -157,7 +158,7 @@ def generate_bay_svg(
                     f'<rect x="{x+2}" y="{y+2}" width="{cell_w-4}" height="{cell_h-4}" '
                     f'fill="{cell.color()}" class="cell-box" />'
                 )
-                cid_abbr = cell.container_id[-4:]
+                cid_abbr = escape(cell.container_id[-4:])
                 svg_parts.append(
                     f'<text x="{x + cell_w // 2}" y="{y + 16}" class="cell-text">{cid_abbr}</text>'
                 )
